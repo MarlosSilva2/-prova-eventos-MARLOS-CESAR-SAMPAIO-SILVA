@@ -1,7 +1,33 @@
 import { prisma } from '../config/database.js';
-// BÔNUS — REPOSITÓRIO de Inscricao (a junção do N-N).
-// Métodos úteis: buscarPorParticipanteEvento(pid, eid), contarPorEvento(eid),
-//   listarPorEvento(eid) (traga o participante), criar({ participanteId, eventoId }).
+
 export class InscricoesRepositoryPrisma {
-  // TODO: implemente os métodos.
+  async buscarPorParticipanteEvento(pid, eid) {
+    return prisma.inscricao.findUnique({
+      where: {
+        participanteId_eventoId: {
+          participanteId: pid,
+          eventoId: eid
+        }
+      }
+    });
+  }
+
+  async contarPorEvento(eid) {
+    return prisma.inscricao.count({
+      where: { eventoId: eid }
+    });
+  }
+
+  async listarPorEvento(eid) {
+    return prisma.inscricao.findMany({
+      where: { eventoId: eid },
+      include: { participante: true }
+    });
+  }
+
+  async criar({ participanteId, eventoId }) {
+    return prisma.inscricao.create({
+      data: { participanteId, eventoId }
+    });
+  }
 }
