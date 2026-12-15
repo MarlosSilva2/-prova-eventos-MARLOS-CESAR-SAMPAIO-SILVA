@@ -41,5 +41,6 @@ model Inscricao {
   participante Participante @relation(fields: [participanteId], references: [id])
   evento       Evento       @relation(fields: [eventoId], references: [id])
 
+  // Impede inscricoes duplicadas no mesmo evento.
   @@unique([participanteId, eventoId])
 }
