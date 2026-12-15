@@ -1,0 +1,50 @@
+name: Testes da aplicacao
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Configurar ambiente
+        run: cp .env.example .env
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Aplicar migracoes
+        run: npx prisma migrate deploy
+
+      - name: Iniciar servidor
+        run: |
+          npm start > servidor.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat servidor.log
+          exit 1
+
+      - name: Executar autocorrecao
+        run: node autograder/check.mjs
+
+      - name: Exibir log do servidor
+        if: always()
+        run: cat servidor.log || true
